@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a2a3a">
+    <title>نظام كشوفات درجات نصف العام - مدرسة الشهيد محمد الدرة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root { 
+            --primary-gold: #C9A961;
+            --primary-navy: #1a2a3a;
+            --primary-maroon: #5d1a1a;
+            --text-dark: #1a1a1a;
+            --text-muted: #666666;
+            --success-green: #27ae60;
+            --fail-red: #c0392b;
+            --white: #ffffff;
+            --cream: #fffef9;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        html, body { 
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background: linear-gradient(135deg, #3a4a5a 0%, #2a3a4a 100%); 
+            color: var(--text-dark); 
+            min-height: 100vh; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 5px;
+        }
+
+        /* صندوق البحث المتوسط */
+        .search-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px 14px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+            border: 1px solid #ddd;
+            text-align: center;
+            margin-top: 12px;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            width: 100%;
+        }
+
+        .header-logo {
+            font-size: 2rem;
+            color: var(--primary-navy);
+            margin-bottom: 6px;
+        }
+
+        .search-card h1 { 
+            font-size: 1rem; 
+            color: var(--primary-navy); 
+            margin-bottom: 4px; 
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .search-card p { 
+            color: var(--text-muted); 
+            margin-bottom: 12px; 
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .input-group { text-align: right; margin-bottom: 12px; }
+        .input-group label { 
+            display: block; 
+            font-weight: 600; 
+            margin-bottom: 6px; 
+            color: var(--primary-navy); 
+            font-size: 0.9rem;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Tajawal';
+            outline: none;
+            transition: 0.3s;
+            text-align: right;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input:focus { 
+            border-color: var(--primary-navy); 
+            box-shadow: 0 0 8px rgba(26, 42, 58, 0.15); 
+        }
+
+        .btn-search {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-navy), var(--primary-maroon));
+            color: white;
+            border: none;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+        }
+
+        .btn-search:active { 
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(26, 42, 58, 0.15);
+        }
+
+        .btn-search:hover { 
+            transform: translateY(-1px); 
+            box-shadow: 0 4px 12px rgba(26, 42, 58, 0.2); 
+        }
+
+        /* تصميم الشهادة الكلاسيكية */
+        #resultContainer { display: none; width: 100%; margin-top: 10px; }
+
+        .certificate {
+            background: var(--cream);
+            border-radius: 0;
+            padding: 18px 14px;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            border: 6px solid;
+            border-image: linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-gold) 50%, var(--primary-navy) 100%) 1;
+            overflow: hidden;
+            page-break-inside: avoid;
+            min-height: auto;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        /* خلفية العلامة المائية */
+        .certificate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(201, 169, 97, 0.02) 2px, rgba(201, 169, 97, 0.02) 4px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .certificate-inner {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        /* الترويسة الرسمية */
+        .cert-header { 
+            text-align: center; 
+            margin-bottom: 12px; 
+            border-bottom: 2px solid var(--primary-gold);
+            padding-bottom: 10px;
+            position: relative;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .header-center {
+            text-align: center;
+        }
+
+        .school-emblem {
+            font-size: 1.8rem;
+            color: var(--primary-navy);
+            margin-bottom: 4px;
+        }
+
+        .cert-header h1 {
+            font-size: 0.95rem;
+            color: var(--primary-navy);
+            font-weight: 800;
+            font-family: 'Amiri', serif;
+            margin-bottom: 2px;
+            line-height: 1.3;
+        }
+
+        .cert-header h2 { 
+            color: var(--primary-gold); 
+            font-size: 0.85rem; 
+            font-weight: 800;
+            font-family: 'Amiri', serif;
+            margin-bottom: 3px;
+            line-height: 1.3;
+        }
+
+        .cert-header p { 
+            font-size: 0.7rem; 
+            color: var(--text-muted); 
+            font-weight: 600;
+            margin-bottom: 1px;
+            line-height: 1.3;
+        }
+
+        .cert-header .subtitle {
+            font-size: 0.75rem;
+            color: var(--primary-navy);
+            font-style: italic;
+            margin-top: 3px;
+            font-weight: 700;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+            background: rgba(201, 169, 97, 0.03);
+            padding: 10px;
+            border: 1px solid var(--primary-gold);
+        }
+
+        .info-box { text-align: center; }
+        .info-label { 
+            display: block; 
+            font-size: 0.65rem; 
+            color: var(--primary-navy); 
+            font-weight: 700;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+        .info-value { 
+            display: block; 
+            font-size: 0.85rem; 
+            font-weight: 800; 
+            color: var(--text-dark);
+            font-family: 'Amiri', serif;
+            word-break: break-word;
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        .status-section { 
+            text-align: center; 
+            margin: 12px 0; 
+            padding: 10px;
+            background: rgba(201, 169, 97, 0.04);
+            border: 1px dashed var(--primary-gold);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 0;
+            font-size: 0.9rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            border: 2px solid;
+            font-family: 'Amiri', serif;
+        }
+
+        .msg-box {
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.4;
+            padding: 8px;
+            border-radius: 0;
+            margin-top: 5px;
+            border-right: 3px solid;
+            background: rgba(255, 255, 255, 0.5);
+            word-break: break-word;
+        }
+
+        .success-theme { 
+            color: var(--success-green); 
+            border-color: var(--success-green);
+        }
+        .fail-theme { 
+            color: var(--fail-red); 
+            border-color: var(--fail-red);
+        }
+
+        .grades-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 12px 0; 
+            background: white;
+            border: 2px solid var(--primary-navy);
+            font-size: 0.75rem;
+        }
+
+        .grades-table th { 
+            background: linear-gradient(135deg, var(--primary-navy), var(--primary-maroon));
+            color: white;
+            padding: 8px; 
+            text-align: right; 
+            font-size: 0.7rem; 
+            font-weight: 700;
+        }
+
+        .grades-table td { 
+            padding: 7px 8px; 
+            border-bottom: 1px solid #e5e5e5;
+            border-right: 1px solid #e5e5e5;
+            font-weight: 600;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .grades-table tr:last-child td {
+            border-bottom: 2px solid var(--primary-navy);
+        }
+
+        .grade-val { 
+            text-align: center; 
+            color: var(--primary-navy); 
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        /* الدائرة الحمراء للدرجات الراسبة */
+        .grade-fail {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffe8e8;
+            border: 2px solid var(--fail-red);
+            color: var(--fail-red);
+            font-weight: 900;
+            font-size: 0.75rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 2px solid var(--primary-gold);
+        }
+
+        .summary-item {
+            background: white;
+            padding: 8px;
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid var(--primary-gold);
+        }
+
+        .summary-label { 
+            font-size: 0.65rem; 
+            color: var(--primary-navy); 
+            font-weight: 700;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+        .summary-value { 
+            font-size: 0.9rem; 
+            font-weight: 800; 
+            color: var(--primary-navy);
+            font-family: 'Amiri', serif;
+        }
+
+        /* خانة النتيجة النهائية */
+        .result-item {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--primary-navy), var(--primary-maroon));
+            color: white;
+            padding: 10px;
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid var(--primary-gold);
+        }
+
+        .result-item .summary-label {
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .result-item .summary-value {
+            color: var(--primary-gold);
+            font-size: 0.95rem;
+        }
+
+        /* التواقيع والأختام */
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 2px solid var(--primary-gold);
+            text-align: center;
+        }
+
+        .signature-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .seal {
+            width: 44px;
+            height: 44px;
+            border: 2px solid var(--primary-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+            font-size: 1.1rem;
+            color: var(--primary-gold);
+            background: rgba(201, 169, 97, 0.05);
+        }
+
+        .signature-line {
+            width: 100%;
+            height: 1px;
+            background: var(--primary-navy);
+            margin-bottom: 3px;
+        }
+
+        .signature-title {
+            font-size: 0.65rem;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-family: 'Amiri', serif;
+            line-height: 1.3;
+        }
+
+        .footer-text {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--primary-gold);
+            padding-top: 6px;
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        .btn-back {
+            width: 100%;
+            margin-top: 10px;
+            background: linear-gradient(135deg, var(--primary-navy), var(--primary-maroon));
+            color: white;
+            border: 1px solid var(--primary-gold);
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: 0.3s;
+            font-size: 0.9rem;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+        }
+
+        .btn-back:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(26, 42, 58, 0.15);
+        }
+
+        .btn-back:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(26, 42, 58, 0.2);
+        }
+
+        /* نافذة اختيار الأسماء المكررة */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            max-width: 100%;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h3 {
+            color: var(--primary-navy);
+            font-size: 1rem;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .modal-content p {
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .duplicate-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .duplicate-btn {
+            background: white;
+            color: var(--text-dark);
+            border: 2px solid var(--primary-gold);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+            min-height: 48px;
+        }
+
+        .duplicate-btn:active {
+            transform: scale(0.98);
+        }
+
+        .duplicate-btn:hover {
+            border-color: var(--primary-navy);
+            background: rgba(201, 169, 97, 0.05);
+            transform: translateX(-2px);
+        }
+
+        .duplicate-btn-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            flex: 1;
+        }
+
+        .duplicate-btn-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin-bottom: 2px;
+            word-break: break-word;
+        }
+
+        .duplicate-btn-details {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .duplicate-btn-arrow {
+            font-size: 0.9rem;
+            color: var(--primary-navy);
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-navy);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* تحسينات للشاشات الصغيرة جداً */
+        @media (max-width: 360px) {
+            body { padding: 8px; }
+            
+            .search-card { 
+                padding: 14px 12px; 
+                border-radius: 10px;
+                margin-top: 10px;
+            }
+            
+            .header-logo { font-size: 1.8rem; }
+            .search-card h1 { font-size: 0.95rem; }
+            .search-card p { font-size: 0.8rem; margin-bottom: 10px; }
+            
+            input { padding: 11px 9px; font-size: 16px; }
+            .btn-search { padding: 11px 12px; font-size: 0.9rem; }
+            
+            .certificate { 
+                padding: 14px 12px; 
+                border-width: 5px;
+            }
+            
+            .cert-header h1 { font-size: 0.9rem; }
+            .cert-header h2 { font-size: 0.8rem; }
+            .cert-header p { font-size: 0.65rem; }
+            .school-emblem { font-size: 1.6rem; }
+            
+            .student-info { 
+                grid-template-columns: 1fr;
+                gap: 7px;
+                padding: 9px;
+            }
+            
+            .info-label { font-size: 0.6rem; }
+            .info-value { font-size: 0.8rem; }
+            
+            .status-section { padding: 8px; margin: 10px 0; }
+            .status-badge { font-size: 0.85rem; padding: 5px 18px; }
+            .msg-box { font-size: 0.7rem; padding: 6px; }
+            
+            .grades-table { font-size: 0.7rem; margin: 10px 0; }
+            .grades-table th, .grades-table td { padding: 6px 7px; }
+            .grade-val { font-size: 0.8rem; }
+            .grade-fail { width: 26px; height: 26px; font-size: 0.65rem; }
+            
+            .summary-grid { gap: 5px; margin-top: 10px; }
+            .summary-item { padding: 7px; }
+            .summary-label { font-size: 0.6rem; margin-bottom: 2px; }
+            .summary-value { font-size: 0.85rem; }
+            .result-item { padding: 8px; }
+            .result-item .summary-value { font-size: 0.9rem; }
+            
+            .signatures { gap: 10px; margin-top: 10px; padding-top: 8px; }
+            .seal { width: 40px; height: 40px; font-size: 1rem; }
+            .signature-title { font-size: 0.6rem; }
+            
+            .footer-text { font-size: 0.6rem; padding-top: 5px; margin-top: 8px; }
+            
+            .btn-back { margin-top: 8px; padding: 11px 12px; font-size: 0.85rem; }
+            
+            .modal-content { 
+                padding: 14px; 
+                border-radius: 8px;
+            }
+            
+            .modal-content h3 { font-size: 0.95rem; }
+            .modal-content p { font-size: 0.8rem; }
+            
+            .duplicate-btn { padding: 9px 11px; font-size: 0.8rem; min-height: 44px; }
+            .duplicate-btn-name { font-size: 0.8rem; }
+            .duplicate-btn-details { font-size: 0.65rem; }
+        }
+
+        /* تحسينات للشاشات الصغيرة */
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+            
+            .search-card { 
+                padding: 14px 12px; 
+                border-radius: 10px;
+            }
+            
+            .header-logo { font-size: 1.8rem; }
+            .search-card h1 { font-size: 0.95rem; }
+            .search-card p { font-size: 0.8rem; margin-bottom: 10px; }
+            
+            input { padding: 11px 9px; font-size: 16px; }
+            .btn-search { padding: 11px 12px; font-size: 0.9rem; }
+            
+            .certificate { 
+                padding: 14px 12px; 
+                border-width: 5px;
+            }
+            
+            .cert-header h1 { font-size: 0.9rem; }
+            .cert-header h2 { font-size: 0.8rem; }
+            .cert-header p { font-size: 0.65rem; }
+            .school-emblem { font-size: 1.6rem; }
+            
+            .student-info { 
+                grid-template-columns: 1fr;
+                gap: 7px;
+                padding: 9px;
+            }
+            
+            .info-label { font-size: 0.6rem; }
+            .info-value { font-size: 0.8rem; }
+            
+            .status-section { padding: 8px; margin: 10px 0; }
+            .status-badge { font-size: 0.85rem; padding: 5px 18px; }
+            .msg-box { font-size: 0.7rem; padding: 6px; }
+            
+            .grades-table { font-size: 0.7rem; margin: 10px 0; }
+            .grades-table th, .grades-table td { padding: 6px 7px; }
+            .grade-val { font-size: 0.8rem; }
+            .grade-fail { width: 26px; height: 26px; font-size: 0.65rem; }
+            
+            .summary-grid { gap: 5px; margin-top: 10px; }
+            .summary-item { padding: 7px; }
+            .summary-label { font-size: 0.6rem; margin-bottom: 2px; }
+            .summary-value { font-size: 0.85rem; }
+            .result-item { padding: 8px; }
+            .result-item .summary-value { font-size: 0.9rem; }
+            
+            .signatures { gap: 10px; margin-top: 10px; padding-top: 8px; }
+            .seal { width: 40px; height: 40px; font-size: 1rem; }
+            .signature-title { font-size: 0.6rem; }
+            
+            .footer-text { font-size: 0.6rem; padding-top: 5px; margin-top: 8px; }
+            
+            .btn-back { margin-top: 8px; padding: 11px 12px; font-size: 0.85rem; }
+            
+            .modal-content { 
+                padding: 14px; 
+                border-radius: 8px;
+            }
+            
+            .modal-content h3 { font-size: 0.95rem; }
+            .modal-content p { font-size: 0.8rem; }
+            
+            .duplicate-btn { padding: 9px 11px; font-size: 0.8rem; min-height: 44px; }
+            .duplicate-btn-name { font-size: 0.8rem; }
+            .duplicate-btn-details { font-size: 0.65rem; }
+        }
+
+        /* تحسينات للشاشات المتوسطة */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .container { 
+                max-width: 95%;
+            }
+            
+            .search-card {
+                max-width: 100%;
+                padding: 16px 14px;
+            }
+            
+            .certificate {
+                padding: 16px 14px;
+            }
+        }
+
+        /* تحسينات للشاشات الكبيرة */
+        @media (min-width: 769px) {
+            .container { 
+                max-width: 600px;
+            }
+        }
+
+        @media print {
+            body { background: white; }
+            .search-card, .btn-back, #loading { display: none; }
+            .certificate { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- شاشة البحث -->
+        <div id="searchScreen" class="search-card">
+            <div class="header-logo"><i class="fas fa-graduation-cap"></i></div>
+            <h1>مدرسة الشهيد محمد الدرة</h1>
+            <p>نتائج نصف العام الدراسي</p>
+            
+            <div class="input-group">
+                <label>اسم الطالب أو الرقم</label>
+                <input type="text" id="keyword" placeholder="أدخل البيانات..." onkeypress="if(event.key==='Enter') handleSearch()">
+            </div>
+
+            <button class="btn-search" onclick="handleSearch()">
+                <i class="fas fa-search"></i>
+                بحث
+            </button>
+        </div>
+
+        <!-- شاشة النتيجة (الشهادة) -->
+        <div id="resultContainer">
+            <div class="certificate">
+                <div class="certificate-inner">
+                    <div class="cert-header">
+                        <div class="header-top">
+                            <span>وزارة التربية والتعليم</span>
+                            <span>جمهورية اليمن</span>
+                        </div>
+                        <div class="header-center">
+                            <div class="school-emblem"><i class="fas fa-book"></i></div>
+                            <h1>مدرسة الشهيد محمد الدرة</h1>
+                            <h2>كشف درجات الفصل الدراسي الأول</h2>
+                            <p class="subtitle">السنة الدراسية 2026 / 2027</p>
+                        </div>
+                    </div>
+
+                    <div class="student-info">
+                        <div class="info-box">
+                            <span class="info-label">الصف</span>
+                            <span id="res-class" class="info-value">---</span>
+                        </div>
+                        <div class="info-box">
+                            <span class="info-label">الرقم المدرسي</span>
+                            <span id="res-number" class="info-value">---</span>
+                        </div>
+                        <div class="info-box full-width">
+                            <span class="info-label">اسم الطالب</span>
+                            <span id="res-name" class="info-value">---</span>
+                        </div>
+                    </div>
+
+                    <div class="status-section">
+                        <div id="statusBadge" class="status-badge">---</div>
+                        <div id="motivationalMsg" class="msg-box">---</div>
+                    </div>
+
+                    <table class="grades-table">
+                        <thead>
+                            <tr>
+                                <th>المادة</th>
+                                <th style="text-align: center;">الدرجة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectsList">
+                            <!-- الدرجات هنا -->
+                        </tbody>
+                    </table>
+
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span class="summary-label">المجموع</span>
+                            <span id="res-total" class="summary-value">---</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">النسبة</span>
+                            <span id="res-percent" class="summary-value">---</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">التقدير</span>
+                            <span id="res-grade" class="summary-value">---</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">الترتيب</span>
+                            <span id="res-rank" class="summary-value">---</span>
+                        </div>
+                        <div id="resultItem" class="summary-item result-item">
+                            <span class="summary-label">النتيجة</span>
+                            <span id="res-result" class="summary-value">---</span>
+                        </div>
+                    </div>
+
+                    <div class="signatures">
+                        <div class="signature-box">
+                            <div class="seal"><i class="fas fa-stamp"></i></div>
+                            <div class="signature-line"></div>
+                            <div class="signature-title">مدير المدرسة</div>
+                        </div>
+                        <div class="signature-box">
+                            <div class="seal"><i class="fas fa-check-circle"></i></div>
+                            <div class="signature-line"></div>
+                            <div class="signature-title">المشرف التربوي</div>
+                        </div>
+                    </div>
+
+                    <div class="footer-text">
+                        تم استخراج هذه النتيجة إلكترونياً من سجلات المدرسة الرسمية
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-back" onclick="resetSearch()">
+                <i class="fas fa-redo"></i>
+                بحث جديد
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة اختيار الأسماء المكررة -->
+    <div id="duplicateModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3><i class="fas fa-list" style="margin-left: 4px;"></i>اختر النتيجة</h3>
+            <p>يوجد أكثر من نتيجة بنفس الاسم:</p>
+            <div id="duplicateList" class="duplicate-list"></div>
+        </div>
+    </div>
+
+    <div id="loading" class="loading-overlay">
+        <div class="spinner"></div>
+        <p style="margin-top: 8px; font-weight: 600; color: var(--primary-navy); font-size: 0.85rem;">جاري البحث...</p>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbyVSpX4TiIqspURN1xwFaWH_YSDNnwnXv2GxUBEwEtg36QKRbki4jT58DUbmvAJEE0ipQ/exec";
+
+        function handleSearch() {
+            const keyword = document.getElementById("keyword").value.trim();
+            if (!keyword) { alert("يرجى إدخال بيانات البحث"); return; }
+
+            document.getElementById("loading").style.display = "flex";
+
+            const script = document.createElement('script');
+            script.src = API_URL + "?keyword=" + encodeURIComponent(keyword) + "&callback=handleResponse";
+            document.body.appendChild(script);
+
+            script.onerror = () => {
+                alert("خطأ في الاتصال بالخادم");
+                document.getElementById("loading").style.display = "none";
+            };
+        }
+
+        function handleResponse(r) {
+            document.getElementById("loading").style.display = "none";
+            
+            if (!r || !r.success) {
+                alert(r ? r.message : "لم يتم العثور على الطالب");
+                return;
+            }
+
+            let dataArray = [];
+
+            if (r.data) {
+                if (Array.isArray(r.data)) {
+                    dataArray = r.data;
+                } else if (typeof r.data === 'object') {
+                    dataArray = [r.data];
+                }
+            }
+
+            if (dataArray.length > 1) {
+                showDuplicateModal(dataArray);
+                return;
+            }
+
+            if (dataArray.length === 1) {
+                displayResult(dataArray[0]);
+            } else {
+                alert("لم يتم العثور على بيانات صحيحة");
+            }
+        }
+
+        function showDuplicateModal(results) {
+            const modal = document.getElementById("duplicateModal");
+            const listContainer = document.getElementById("duplicateList");
+            listContainer.innerHTML = "";
+
+            results.forEach((result, index) => {
+                const btn = document.createElement("button");
+                btn.className = "duplicate-btn";
+                btn.innerHTML = `
+                    <span class="duplicate-btn-arrow">
+                        <i class="fas fa-chevron-left"></i>
+                    </span>
+                    <div class="duplicate-btn-content">
+                        <div class="duplicate-btn-name">${result.اسم || "غير مسجل"}</div>
+                        <div class="duplicate-btn-details">الصف: ${result.الصف || "---"} | رقم: ${result.رقم || "---"}</div>
+                    </div>
+                `;
+                btn.onclick = () => {
+                    modal.style.display = "none";
+                    displayResult(result);
+                };
+                listContainer.appendChild(btn);
+            });
+
+            modal.style.display = "flex";
+        }
+
+        // مصفوفات العبارات التحفيزية
+        const successMessages = [
+            "🎉 مبروك! نجحت بامتياز. أنت نجم المدرسة!",
+            "✨ عظيم جداً! استمر بهذا الاجتهاد المميز!",
+            "🏆 ألف مبروك! نتائجك تعكس عملك الجاد!",
+            "🌟 رائع جداً! أنت فخر المدرسة والأسرة!",
+            "💪 مبروك! استمر في التفوق والإبداع!",
+            "🎯 عظيم! نجاحك يستحق كل التهاني!",
+            "🚀 مبروك! أنت في الطريق الصحيح نحو المستقبل!"
+        ];
+
+        const failMessages = [
+            "💙 لا تقلق! هذه فرصة للتعلم والتحسن. أنت قادر على النجاح!",
+            "🌱 لا تستسلم! الفشل هو أول خطوة نحو النجاح. حاول مرة أخرى!",
+            "💪 أنت أقوى من هذا! ركز على دراستك وستنجح في المرة القادمة!",
+            "🌟 لا تفقد الأمل! الكثيرون نجحوا بعد محاولات عديدة. أنت قادر!",
+            "📚 هذه ليست النهاية! استفد من هذه الفرصة وحسّن أدائك!",
+            "✨ تذكر: كل الناجحين مروا بفشل. حاول بجد في الفصل الثاني!",
+            "🎯 أنت تستحق الأفضل! ركز وادرس بجد وستحقق حلمك!"
+        ];
+
+        function playSuccessSound() {
+            // إنشاء صوت احتفالي باستخدام Web Audio API
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1);
+            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        function displayResult(d) {
+            document.getElementById("searchScreen").style.display = "none";
+            document.getElementById("resultContainer").style.display = "block";
+
+            document.getElementById("res-name").innerText = d.اسم || "غير مسجل";
+            document.getElementById("res-class").innerText = d.الصف || "---";
+            document.getElementById("res-number").innerText = d.رقم || "---";
+            document.getElementById("res-total").innerText = d.مجموع || "0";
+            document.getElementById("res-percent").innerText = (d.نسبة || "0") + "%";
+            document.getElementById("res-grade").innerText = d.تقدير || "---";
+            document.getElementById("res-rank").innerText = d.ترتيب || "---";
+            
+            const finalResult = d.نتيجة || "---";
+            document.getElementById("res-result").innerText = finalResult;
+
+            const statusBadge = document.getElementById("statusBadge");
+            const msgBox = document.getElementById("motivationalMsg");
+            const resultItem = document.getElementById("resultItem");
+            
+            const isSuccess = String(finalResult).includes("ناجح") || String(finalResult) === "1" || String(finalResult).toLowerCase().includes("نجح");
+
+            if (isSuccess) {
+                statusBadge.innerText = "ناجح";
+                statusBadge.className = "status-badge success-theme";
+                const randomSuccess = successMessages[Math.floor(Math.random() * successMessages.length)];
+                msgBox.innerText = randomSuccess;
+                msgBox.className = "msg-box success-theme";
+                resultItem.style.background = "linear-gradient(135deg, #27ae60, #229954)";
+                
+                // تشغيل الصوت والاحتفالية
+                playSuccessSound();
+                confetti({ particleCount: 200, spread: 80, origin: { y: 0.6 } });
+            } else {
+                statusBadge.innerText = "لم تنجح";
+                statusBadge.className = "status-badge fail-theme";
+                const randomFail = failMessages[Math.floor(Math.random() * failMessages.length)];
+                msgBox.innerText = randomFail;
+                msgBox.className = "msg-box fail-theme";
+                resultItem.style.background = "linear-gradient(135deg, #c0392b, #a93226)";
+            }
+
+            const subjects = [
+                { name: "القرآن الكريم", val: d.قرآن },
+                { name: "التربية الإسلامية", val: d.اسلامية },
+                { name: "اللغة العربية", val: d.عربي },
+                { name: "الرياضيات", val: d.رياضيات },
+                { name: "الاجتماعيات", val: d.اجتماعيات },
+                { name: "العلوم", val: d.علوم },
+                { name: "اللغة الإنجليزية", val: d.انجليزي }
+            ];
+
+            let html = "";
+            subjects.forEach(s => {
+                if (s.val !== undefined && s.val !== null && s.val !== "") {
+                    const gradeNum = parseFloat(s.val);
+                    let gradeDisplay = s.val;
+                    
+                    if (gradeNum < 25) {
+                        gradeDisplay = `<span class="grade-fail">${s.val}</span>`;
+                    }
+                    
+                    html += `<tr><td>${s.name}</td><td class="grade-val">${gradeDisplay}</td></tr>`;
+                }
+            });
+            document.getElementById("subjectsList").innerHTML = html || "<tr><td colspan='2' style='text-align:center'>لا توجد درجات</td></tr>";
+        }
+
+        function resetSearch() {
+            document.getElementById("resultContainer").style.display = "none";
+            document.getElementById("searchScreen").style.display = "block";
+            document.getElementById("duplicateModal").style.display = "none";
+            document.getElementById("keyword").value = "";
+        }
+    </script>
+</body>
+</html>
